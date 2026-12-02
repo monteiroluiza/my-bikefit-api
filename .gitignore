@@ -34,3 +34,6 @@ build/
 
 ### Local config (segredos) ###
 application-local.properties
+
+### Uploads locais (banner) ###
+uploads/
