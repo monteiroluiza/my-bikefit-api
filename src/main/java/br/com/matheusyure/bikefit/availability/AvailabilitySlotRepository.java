@@ -1,6 +1,8 @@
 package br.com.matheusyure.bikefit.availability;
 
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -8,6 +10,7 @@ import org.springframework.data.repository.query.Param;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface AvailabilitySlotRepository extends JpaRepository<AvailabilitySlot, UUID> {
@@ -64,4 +67,9 @@ public interface AvailabilitySlotRepository extends JpaRepository<AvailabilitySl
                                AND a.status IN ('pending', 'confirmed', 'completed', 'no_show'))
             """, nativeQuery = true)
     int unpublishFreeFutureSlots(@Param("serviceId") UUID serviceId);
+
+    /** Trava a linha do horario ate o fim da transacao: solicitacoes simultaneas sao atendidas uma por vez. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select s from AvailabilitySlot s where s.id = :id")
+    Optional<AvailabilitySlot> findByIdForUpdate(@Param("id") UUID id);
 }
