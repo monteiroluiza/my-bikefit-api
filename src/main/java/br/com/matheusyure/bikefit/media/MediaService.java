@@ -13,6 +13,7 @@ import javax.imageio.stream.ImageInputStream;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.Iterator;
 import java.util.Optional;
@@ -22,7 +23,8 @@ import java.util.UUID;
 @Service
 public class MediaService {
 
-    public record StoredMedia(Resource resource, String mimeType) { }
+    /** Ou o arquivo (resource) ou, quando o storage o serve direto, o endereco para onde redirecionar. */
+    public record StoredMedia(Resource resource, String mimeType, URI redirect) { }
 
     /** Tipo detectado pelos primeiros bytes do arquivo. */
     private record Detected(String mime, String extension, boolean video) { }
@@ -94,11 +96,15 @@ public class MediaService {
     public StoredMedia load(UUID id) {
         Media m = media.findById(id)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "MEDIA_NOT_FOUND", "Arquivo nao encontrado."));
+        Optional<URI> publicUri = storage.publicUri(m.getStorageKey());
+        if (publicUri.isPresent()) {
+            return new StoredMedia(null, m.getMimeType(), publicUri.get());
+        }
         Resource resource = storage.load(m.getStorageKey());
         if (!resource.exists()) {
             throw new ApiException(HttpStatus.NOT_FOUND, "MEDIA_NOT_FOUND", "Arquivo nao encontrado.");
         }
-        return new StoredMedia(resource, m.getMimeType());
+        return new StoredMedia(resource, m.getMimeType(), null);
     }
 
     public boolean exists(UUID id) {

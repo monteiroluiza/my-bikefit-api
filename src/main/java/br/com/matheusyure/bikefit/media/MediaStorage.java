@@ -3,10 +3,12 @@ package br.com.matheusyure.bikefit.media;
 import org.springframework.core.io.Resource;
 
 import java.io.InputStream;
+import java.net.URI;
+import java.util.Optional;
 
 /**
- * Abstracao do armazenamento: disco local na v1. Para trocar por MinIO (compativel com S3), basta uma
- * nova implementacao desta interface; o restante do sistema nao muda.
+ * Abstracao do armazenamento. Implementacoes: disco local (desenvolvimento) e Supabase Storage (producao,
+ * escolhida por app.storage.type). Para outro servico (MinIO, S3), basta uma nova implementacao.
  */
 public interface MediaStorage {
 
@@ -14,4 +16,12 @@ public interface MediaStorage {
     void save(String key, InputStream content, long size, String contentType);
 
     Resource load(String key);
+
+    /**
+     * Endereco publico do arquivo, quando o storage o serve diretamente (ex.: bucket publico do Supabase).
+     * Nesse caso a API apenas redireciona para ele e nao trafega o arquivo.
+     */
+    default Optional<URI> publicUri(String key) {
+        return Optional.empty();
+    }
 }

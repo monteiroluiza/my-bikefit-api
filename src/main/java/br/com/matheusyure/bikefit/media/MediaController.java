@@ -40,6 +40,13 @@ public class MediaController {
     @GetMapping("/api/public/media/{id}")
     public ResponseEntity<Resource> download(@PathVariable UUID id) {
         MediaService.StoredMedia stored = mediaService.load(id);
+        if (stored.redirect() != null) {
+            // Storage com endereco publico (Supabase): o navegador baixa de la, com Range para video.
+            return ResponseEntity.status(HttpStatus.FOUND)
+                    .location(stored.redirect())
+                    .header(HttpHeaders.CACHE_CONTROL, "public, max-age=3600")
+                    .build();
+        }
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(stored.mimeType()))
                 .header(HttpHeaders.CACHE_CONTROL, "public, max-age=31536000, immutable")
