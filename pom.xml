@@ -11,8 +11,8 @@
 	<groupId>br.com.matheusyure</groupId>
 	<artifactId>bikefit-api</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name/>
-	<description/>
+	<name>bikefit-api</name>
+	<description>API de agendamento de bikefit - Matheus Yure</description>
 	<url/>
 	<licenses>
 		<license/>

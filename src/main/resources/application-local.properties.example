@@ -1,0 +1,9 @@
+# Copie este arquivo para application-local.properties (ele e ignorado pelo Git) e ajuste.
+spring.datasource.url=jdbc:postgresql://localhost:5432/bikefit
+spring.datasource.username=postgres
+spring.datasource.password=SUA_SENHA_DO_POSTGRES
+
+app.seed.provider.name=Matheus Yure
+app.seed.provider.email=admin@matheusyure.com
+app.seed.provider.phone=+5500000000000
+app.seed.provider.password=TroqueEstaSenha123
